@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网页摄像头测试</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #222;
+            color: white;
+            font-family: sans-serif;
+        }
+        /* 视频区域样式 */
+        video {
+            width: 90%; 
+            max-width: 600px;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            background-color: #000;
+        }
+        .error-msg {
+            color: #ff4d4d;
+            margin-top: 20px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>摄像头实时画面</h2>
+    <video id="camera-stream" autoplay playsinline muted></video>
+    <div id="error-message" class="error-msg"></div>
+
+    <script>
+        async function startCamera() {
+            const videoElement = document.getElementById('camera-stream');
+            const errorElement = document.getElementById('error-message');
+
+            // 1. 设置配置参数
+            const constraints = {
+                audio: false, // 是否获取音频
+                video: {
+                    // ideal: 'environment' // 优先使用后置摄像头
+                    facingMode: 'user'   // 优先使用前置摄像头 (自拍模式)
+                }
+            };
+
+            try {
+                // 2. 请求摄像头权限并获取流
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                
+                // 3. 将流赋值给 video 标签
+                videoElement.srcObject = stream;
+            } catch (error) {
+                // 4. 错误处理
+                console.error("摄像头开启失败:", error);
+                errorElement.innerText = "无法访问摄像头: " + error.message + 
+                "\n(请确保使用 HTTPS 协议或 localhost)";
+            }
+        }
+
+        // 页面加载完成后立即启动
+        window.addEventListener('load', startCamera);
+    </script>
+</body>
+</html>
